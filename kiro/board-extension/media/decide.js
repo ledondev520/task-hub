@@ -25,8 +25,10 @@
   const reported = document.body.dataset.reported
   let at = 0
   const mark = i => {
-    at = i
-    items().forEach((el, n) => el.closest('li').classList.toggle('at', n === at))
+    const all = items()
+    // Editing the same report keeps its creation time but can shorten the list.
+    at = Math.max(0, Math.min(all.length - 1, i ?? 0))
+    all.forEach((el, n) => el.closest('li').classList.toggle('at', n === at))
   }
   const save = () => {
     clearTimeout(saving)
@@ -115,9 +117,8 @@
       el.click() // told as a click on it is
     },
     item: way => {
-      const all = items()
-      mark(Math.max(0, Math.min(all.length - 1, at + (way === 'next' ? 1 : -1))))
-      all[at].closest('li').scrollIntoView({ block: 'center' })
+      mark(at + (way === 'next' ? 1 : -1))
+      items()[at].closest('li').scrollIntoView({ block: 'center' })
       save()
     },
     fold: name => {
